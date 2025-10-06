@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluation System Qayedny</title>
+    <link rel="icon" type="image/png" href="./Qayedny logo-brouchure(2).png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1A2B4A 0%, #2C4A7C 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1A2B4A 0%, #2C4A7C 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .logo-container {
+            max-width: 400px;
+            margin: 0 auto 20px;
+            background: white;
+            padding: 25px 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .logo-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .tech-specialty-group {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            background: rgba(207, 226, 255, 0.3);
+            border-radius: 8px;
+            border-left: 3px solid #084298;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            color: #F4C430;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s;
+            border: none;
+            background: none;
+        }
+
+        .tab.active {
+            background: white;
+            color: #F4A261;
+            border-bottom: 3px solid #F4A261;
+        }
+
+        .tab:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.5s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1A2B4A;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #F4A261;
+            box-shadow: 0 0 0 3px rgba(244, 162, 97, 0.1);
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #F4A261 0%, #FF6B6B 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(244, 162, 97, 0.4);
+        }
+
+        .btn-secondary {
+            background: #1A2B4A;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #2C4A7C;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+
+        .question-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #F4A261;
+        }
+
+        .question-item h4 {
+            color: #1A2B4A;
+            margin-bottom: 10px;
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .type-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .difficulty-easy { background: #d4edda; color: #155724; }
+        .difficulty-medium { background: #fff3cd; color: #856404; }
+        .difficulty-hard { background: #f8d7da; color: #721c24; }
+
+        .type-technical { background: #cfe2ff; color: #084298; }
+        .type-non-technical { background: #e7d9f5; color: #6f42c1; }
+
+        .rating-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .rating-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .rating-btn:hover {
+            border-color: #F4A261;
+        }
+
+        .rating-btn.selected {
+            background: linear-gradient(135deg, #F4A261 0%, #FF6B6B 100%);
+            color: white;
+            border-color: #F4A261;
+        }
+
+        .employee-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .employee-card h3 {
+            color: #1A2B4A;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #F4A261;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #F4A261 0%, #FF6B6B 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-card h4 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            opacity: 0.9;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            padding: 5px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+
+        .add-question-section {
+            background: linear-gradient(135deg, rgba(244, 162, 97, 0.1) 0%, rgba(255, 107, 107, 0.1) 100%);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 2px dashed #F4A261;
+        }
+
+        .question-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .employee-input-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .limits-section {
+            background: linear-gradient(135deg, rgba(26, 43, 74, 0.05) 0%, rgba(44, 74, 124, 0.05) 100%);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border: 2px solid #1A2B4A;
+        }
+
+        .limits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .limit-input {
+            text-align: center;
+        }
+
+        .limit-input label {
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .limit-input input {
+            text-align: center;
+            font-weight: bold;
+            color: #F4A261;
+        }
+
+        .two-column-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .stat-card h4 {
+                font-size: 1.5em;
+            }
+
+            .two-column-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-container">
+                <img src="./Qayedny logo-brouchure.png" alt="Qayedny Logo">
+            </div>
+            <h1>Employee Evaluation System</h1>
+            <p>Manage and Evaluate Performance Professionally</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab(0)">📝 Manage Questions</button>
+            <button class="tab" onclick="switchTab(1)">⭐ Evaluate Employees</button>
+            <button class="tab" onclick="switchTab(2)">📊 Reports</button>
+        </div>
+
+        <!-- Tab 1: Manage Questions -->
+        <div class="tab-content active">
+            <div class="limits-section">
+                <h2 style="color: #1A2B4A; margin-bottom: 20px;">⚙️ Question Limits Settings</h2>
+                <div class="limits-grid">
+                    <div class="limit-input">
+                        <label>Easy Questions</label>
+                        <input type="number" id="limitEasy" value="4" min="0" max="20">
+                    </div>
+                    <div class="limit-input">
+                        <label>Medium Questions</label>
+                        <input type="number" id="limitMedium" value="4" min="0" max="20">
+                    </div>
+                    <div class="limit-input">
+                        <label>Hard Questions</label>
+                        <input type="number" id="limitHard" value="3" min="0" max="20">
+                    </div>
+                </div>
+                <div style="margin-top: 15px; text-align: center;">
+                    <button class="btn btn-secondary" onclick="updateLimits()">Save Limits</button>
+                </div>
+            </div>
+
+            <div class="add-question-section">
+                <h2 style="color: #1A2B4A; margin-bottom: 20px;">➕ Add New Question</h2>
+                <div class="form-group">
+                    <label>Question Text</label>
+                    <textarea id="questionText" rows="3" placeholder="Enter your question here..."></textarea>
+                </div>
+                <div class="two-column-grid">
+                    <div class="form-group">
+                        <label>Question Type</label>
+                        <select id="questionType" onchange="toggleTechSpecialty()">
+                            <option value="technical">Technical</option>
+                            <option value="non-technical">Non-Technical</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Difficulty Level</label>
+                        <select id="questionDifficulty">
+                            <option value="easy">Easy</option>
+                            <option value="medium">Medium</option>
+                            <option value="hard">Hard</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="tech-specialty-group" id="techSpecialtyGroup">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Technical Specialty</label>
+                        <select id="techSpecialty">
+                            <option value="ui-ux">UI/UX</option>
+                            <option value="frontend">Front End</option>
+                            <option value="backend">Back End</option>
+                            <option value="mobile">Mobile App</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary" onclick="addQuestion()">Add Question</button>
+            </div>
+
+            <h3 style="color: #1A2B4A; margin-bottom: 15px;">Questions List</h3>
+            <div id="questionsList" class="question-list"></div>
+        </div>
+
+        <!-- Tab 2: Evaluate Employees -->
+        <div class="tab-content">
+            <div class="employee-input-section">
+                <h2 style="color: #1A2B4A; margin-bottom: 20px;">👤 Employee Information</h2>
+                <div class="two-column-grid">
+                    <div class="form-group">
+                        <label>Employee Name</label>
+                        <input type="text" id="employeeName" placeholder="Enter employee name">
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <input type="text" id="employeeDepartment" placeholder="Enter department name">
+                    </div>
+                </div>
+                <button class="btn btn-secondary" onclick="startEvaluation()">Start Evaluation</button>
+            </div>
+
+            <div id="evaluationSection" style="display: none;">
+                <h3 style="color: #1A2B4A; margin-bottom: 20px;">Evaluating: <span id="currentEmployeeName"></span></h3>
+                <div id="evaluationQuestions"></div>
+                <button class="btn btn-success" onclick="submitEvaluation()">Submit Evaluation</button>
+            </div>
+        </div>
+
+        <!-- Tab 3: Reports -->
+        <div class="tab-content">
+            <h2 style="color: #1A2B4A; margin-bottom: 20px;">📈 Evaluation Reports</h2>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h4 id="totalEmployees">0</h4>
+                    <p>Total Employees</p>
+                </div>
+                <div class="stat-card">
+                    <h4 id="avgScore">0%</h4>
+                    <p>Average Score</p>
+                </div>
+                <div class="stat-card">
+                    <h4 id="totalQuestions">0</h4>
+                    <p>Total Questions</p>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <button class="btn btn-success" onclick="exportToExcel()">📥 Export to Excel</button>
+                <button class="btn btn-secondary" onclick="clearAllData()">🗑️ Clear All Data</button>
+            </div>
+
+            <div id="employeesList" style="margin-top: 30px;"></div>
+        </div>
+    </div>
+
+    <script>
+        let questions = [];
+        let evaluations = [];
+        let currentEmployee = null;
+        let limits = { easy: 4, medium: 4, hard: 3 };
+
+        // Load data from localStorage on page load
+        function loadFromStorage() {
+            const savedQuestions = localStorage.getItem('qayedny_questions');
+            const savedEvaluations = localStorage.getItem('qayedny_evaluations');
+            const savedLimits = localStorage.getItem('qayedny_limits');
+            
+            if (savedQuestions) questions = JSON.parse(savedQuestions);
+            if (savedEvaluations) evaluations = JSON.parse(savedEvaluations);
+            if (savedLimits) {
+                limits = JSON.parse(savedLimits);
+                document.getElementById('limitEasy').value = limits.easy;
+                document.getElementById('limitMedium').value = limits.medium;
+                document.getElementById('limitHard').value = limits.hard;
+            }
+            
+            updateUI();
+        }
+
+        // Save data to localStorage
+        function saveToStorage() {
+            localStorage.setItem('qayedny_questions', JSON.stringify(questions));
+            localStorage.setItem('qayedny_evaluations', JSON.stringify(evaluations));
+            localStorage.setItem('qayedny_limits', JSON.stringify(limits));
+        }
+
+        function toggleTechSpecialty() {
+            const type = document.getElementById('questionType').value;
+            const specialtyGroup = document.getElementById('techSpecialtyGroup');
+            
+            if (type === 'technical') {
+                specialtyGroup.style.display = 'block';
+            } else {
+                specialtyGroup.style.display = 'none';
+            }
+        }
+
+        function switchTab(index) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach((tab, i) => {
+                if (i === index) {
+                    tab.classList.add('active');
+                    contents[i].classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                    contents[i].classList.remove('active');
+                }
+            });
+            
+            if (index === 2) updateReports();
+        }
+
+        function updateLimits() {
+            limits.easy = parseInt(document.getElementById('limitEasy').value) || 0;
+            limits.medium = parseInt(document.getElementById('limitMedium').value) || 0;
+            limits.hard = parseInt(document.getElementById('limitHard').value) || 0;
+            
+            saveToStorage();
+            alert('Question limits updated successfully!');
+            updateUI();
+        }
+
+        function addQuestion() {
+            const text = document.getElementById('questionText').value.trim();
+            const difficulty = document.getElementById('questionDifficulty').value;
+            const type = document.getElementById('questionType').value;
+            const techSpecialty = type === 'technical' ? document.getElementById('techSpecialty').value : null;
+            
+            if (!text) {
+                alert('Please enter the question text');
+                return;
+            }
+
+            const difficultyCount = questions.filter(q => q.difficulty === difficulty).length;
+            
+            if (difficultyCount >= limits[difficulty]) {
+                alert(`You have reached the maximum limit (${limits[difficulty]}) for ${difficulty} questions`);
+                return;
+            }
+
+            questions.push({
+                id: Date.now(),
+                text: text,
+                difficulty: difficulty,
+                type: type,
+                techSpecialty: techSpecialty
+            });
+
+            document.getElementById('questionText').value = '';
+            saveToStorage();
+            updateUI();
+        }
+
+        function deleteQuestion(id) {
+            if (confirm('Are you sure you want to delete this question?')) {
+                questions = questions.filter(q => q.id !== id);
+                saveToStorage();
+                updateUI();
+            }
+        }
+
+        function startEvaluation() {
+            const name = document.getElementById('employeeName').value.trim();
+            const department = document.getElementById('employeeDepartment').value.trim();
+            
+            if (!name || !department) {
+                alert('Please enter employee name and department');
+                return;
+            }
+
+            if (questions.length === 0) {
+                alert('Please add questions first');
+                return;
+            }
+
+            currentEmployee = { name, department, answers: {} };
+            document.getElementById('currentEmployeeName').textContent = name;
+            document.getElementById('evaluationSection').style.display = 'block';
+            
+            displayEvaluationQuestions();
+        }
+
+        function displayEvaluationQuestions() {
+            const container = document.getElementById('evaluationQuestions');
+            container.innerHTML = '';
+
+            questions.forEach(q => {
+                const div = document.createElement('div');
+                div.className = 'question-item';
+                
+                let typeLabel = q.type === 'technical' ? 'Technical' : 'Non-Technical';
+                if (q.type === 'technical' && q.techSpecialty) {
+                    const specialtyLabels = {
+                        'ui-ux': 'UI/UX',
+                        'frontend': 'Front End',
+                        'backend': 'Back End',
+                        'mobile': 'Mobile App',
+                        'other': 'Other'
+                    };
+                    typeLabel += ` (${specialtyLabels[q.techSpecialty]})`;
+                }
+                
+                div.innerHTML = `
+                    <h4>
+                        ${q.text}
+                        <span class="type-badge type-${q.type}">${typeLabel}</span>
+                        <span class="difficulty-badge difficulty-${q.difficulty}">${capitalizeFirst(q.difficulty)}</span>
+                    </h4>
+                    <div class="rating-container">
+                        ${[1,2,3,4,5].map(rating => `
+                            <button class="rating-btn" onclick="selectRating(${q.id}, ${rating})" id="rating-${q.id}-${rating}">
+                                ${rating} ⭐
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function selectRating(questionId, rating) {
+            currentEmployee.answers[questionId] = rating;
+            
+            document.querySelectorAll(`[id^="rating-${questionId}-"]`).forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            document.getElementById(`rating-${questionId}-${rating}`).classList.add('selected');
+        }
+
+        function submitEvaluation() {
+            if (Object.keys(currentEmployee.answers).length !== questions.length) {
+                alert('Please answer all questions');
+                return;
+            }
+
+            const totalScore = Object.values(currentEmployee.answers).reduce((a, b) => a + b, 0);
+            const maxScore = questions.length * 5;
+            const percentage = ((totalScore / maxScore) * 100).toFixed(1);
+
+            evaluations.push({
+                ...currentEmployee,
+                totalScore,
+                percentage,
+                maxScore,
+                date: new Date().toLocaleDateString('en-US')
+            });
+
+            saveToStorage();
+            alert(`Evaluation for ${currentEmployee.name} saved successfully!\nScore: ${percentage}%`);
+            
+            document.getElementById('employeeName').value = '';
+            document.getElementById('employeeDepartment').value = '';
+            document.getElementById('evaluationSection').style.display = 'none';
+            currentEmployee = null;
+            
+            updateUI();
+        }
+
+        function updateUI() {
+            displayQuestions();
+            updateReports();
+        }
+
+        function displayQuestions() {
+            const container = document.getElementById('questionsList');
+            
+            if (questions.length === 0) {
+                container.innerHTML = '<div class="alert alert-warning">No questions yet. Add your first question!</div>';
+                return;
+            }
+
+            const techQuestions = questions.filter(q => q.type === 'technical');
+            const nonTechQuestions = questions.filter(q => q.type === 'non-technical');
+
+            container.innerHTML = '';
+
+            [
+                { title: '💻 Technical Questions', questions: techQuestions },
+                { title: '🌐 Non-Technical Questions', questions: nonTechQuestions }
+            ].forEach(section => {
+                if (section.questions.length > 0) {
+                    const sectionDiv = document.createElement('div');
+                    sectionDiv.innerHTML = `<h4 style="color: #1A2B4A; margin: 20px 0 10px;">${section.title} (${section.questions.length})</h4>`;
+                    
+                    const grouped = {
+                        easy: section.questions.filter(q => q.difficulty === 'easy'),
+                        medium: section.questions.filter(q => q.difficulty === 'medium'),
+                        hard: section.questions.filter(q => q.difficulty === 'hard')
+                    };
+
+                    Object.entries(grouped).forEach(([difficulty, qs]) => {
+                        if (qs.length > 0) {
+                            qs.forEach(q => {
+                                const div = document.createElement('div');
+                                div.className = 'question-item';
+                                
+                                let typeLabel = q.type === 'technical' ? 'Tech' : 'Non-Tech';
+                                if (q.type === 'technical' && q.techSpecialty) {
+                                    const specialtyLabels = {
+                                        'ui-ux': 'UI/UX',
+                                        'frontend': 'FE',
+                                        'backend': 'BE',
+                                        'mobile': 'Mobile',
+                                        'other': 'Other'
+                                    };
+                                    typeLabel += ` - ${specialtyLabels[q.techSpecialty]}`;
+                                }
+                                
+                                div.innerHTML = `
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <div>
+                                            <span class="type-badge type-${q.type}">${typeLabel}</span>
+                                            <span class="difficulty-badge difficulty-${q.difficulty}">${capitalizeFirst(q.difficulty)}</span>
+                                            <span style="margin-left: 10px;">${q.text}</span>
+                                        </div>
+                                        <button class="delete-btn" onclick="deleteQuestion(${q.id})">Delete</button>
+                                    </div>
+                                `;
+                                sectionDiv.appendChild(div);
+                            });
+                        }
+                    });
+                    
+                    container.appendChild(sectionDiv);
+                }
+            });
+        }
+
+        function updateReports() {
+            document.getElementById('totalEmployees').textContent = evaluations.length;
+            document.getElementById('totalQuestions').textContent = questions.length;
+            
+            if (evaluations.length > 0) {
+                const avgScore = (evaluations.reduce((sum, e) => sum + parseFloat(e.percentage), 0) / evaluations.length).toFixed(1);
+                document.getElementById('avgScore').textContent = avgScore + '%';
+            } else {
+                document.getElementById('avgScore').textContent = '0%';
+            }
+
+            displayEmployeesList();
+        }
+
+        function displayEmployeesList() {
+            const container = document.getElementById('employeesList');
+            
+            if (evaluations.length === 0) {
+                container.innerHTML = '<div class="alert alert-warning">No evaluations yet</div>';
+                return;
+            }
+
+            container.innerHTML = '<h3 style="color: #1A2B4A; margin-bottom: 15px;">Employee Evaluations</h3>';
+            
+            evaluations.forEach((emp, index) => {
+                const card = document.createElement('div');
+                card.className = 'employee-card';
+                card.innerHTML = `
+                    <h3>👤 ${emp.name}</h3>
+                    <p><strong>Department:</strong> ${emp.department}</p>
+                    <p><strong>Date:</strong> ${emp.date}</p>
+                    <p><strong>Score:</strong> ${emp.totalScore} / ${emp.maxScore} (${emp.percentage}%)</p>
+                    <button class="delete-btn" onclick="deleteEvaluation(${index})">Delete</button>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function deleteEvaluation(index) {
+            if (confirm('Are you sure you want to delete this evaluation?')) {
+                evaluations.splice(index, 1);
+                saveToStorage();
+                updateUI();
+            }
+        }
+
+        function clearAllData() {
+            if (confirm('Are you sure you want to delete all data? This action cannot be undone!')) {
+                questions = [];
+                evaluations = [];
+                localStorage.removeItem('qayedny_questions');
+                localStorage.removeItem('qayedny_evaluations');
+                updateUI();
+                alert('All data has been cleared');
+            }
+        }
+
+        function exportToExcel() {
+            if (evaluations.length === 0) {
+                alert('No data to export');
+                return;
+            }
+
+            const data = evaluations.map(emp => {
+                const row = {
+                    'Employee Name': emp.name,
+                    'Department': emp.department,
+                    'Date': emp.date,
+                    'Total Score': emp.totalScore,
+                    'Max Score': emp.maxScore,
+                    'Percentage': emp.percentage + '%'
+                };
+
+                questions.forEach(q => {
+                    let questionLabel = q.text;
+                    if (q.type === 'technical' && q.techSpecialty) {
+                        const specialtyLabels = {
+                            'ui-ux': 'UI/UX',
+                            'frontend': 'Frontend',
+                            'backend': 'Backend',
+                            'mobile': 'Mobile',
+                            'other': 'Other'
+                        };
+                        questionLabel += ` [${specialtyLabels[q.techSpecialty]}]`;
+                    }
+                    row[questionLabel] = emp.answers[q.id] || 'N/A';
+                });
+
+                return row;
+            });
+
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Employee Evaluations');
+            
+            const fileName = `Employee_Evaluations_${new Date().toLocaleDateString('en-US').replace(/\//g, '-')}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+        }
+
+        function capitalizeFirst(str) {
+            return str.charAt(0).toUpperCase() + str.slice(1);
+        }
+
+        // Load data when page loads
+        window.addEventListener('DOMContentLoaded', function() {
+            loadFromStorage();
+            toggleTechSpecialty();
+        });
+    </script>
+</body>
+</html>
